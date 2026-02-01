@@ -1,0 +1,22 @@
+-- 📌Get the latest data usage entry for each subscriber.
+
+select * from
+        (select msisdn,
+                total_volume_mb ,
+                total_payg_volume_mb,
+                total_payg_cost,
+                date,
+                rank() over (partition by msisdn order by date desc) as latestdatause
+                from datause
+        ) as xyz where latestdatause = 1;
+
+
+-- 📌Get the top 3 subscribers by total outgoing SMS count.
+
+select msisdn,
+       totalsmscount
+       from (select distinct msisdn,
+                    sum(total_outgoing_count) over (partition by msisdn) as totalsmscount
+            from sms 
+        ) as xyz
+order by totalsmscount desc limit 3;

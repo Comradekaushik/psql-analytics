@@ -1,0 +1,74 @@
+-- 📌For each recharge, show the previous and next recharge dates of the same subscriber.
+
+select msisdn,
+    lag(recharge_date) over (partition by msisdn order by recharge_date) as previousrecharge,
+    lead(recharge_date) over (partition by msisdn order by recharge_date) as nextrecharge
+from recharges;
+
+
+
+-- 📌Get the latest data usage entry for each subscriber.
+
+select * from
+        (select msisdn,
+                total_volume_mb ,
+                total_payg_volume_mb,
+                total_payg_cost,
+                date,
+                rank() over (partition by msisdn order by date desc) as latestdatause
+                from datause
+        ) as xyz where latestdatause = 1;
+
+
+
+-- 📌Get the top 3 subscribers by total outgoing SMS count.
+
+
+select msisdn,
+       totalsmscount,
+       ranksms
+from(
+        select distinct msisdn,
+               totalsmscount,
+               dense_rank() over (order by totalsmscount desc) as ranksms
+        from (select msisdn,
+                     sum(total_outgoing_count) over (partition by msisdn) as totalsmscount 
+             from sms) as xyz
+) as out where ranksms <= 3;
+
+
+select msisdn,
+       totalsmscount,
+       ranksms
+from(
+        select distinct msisdn,
+               totalsmscount,
+               dense_rank() over (order by totalsmscount desc) as ranksms
+        from (select msisdn,
+                     sum(total_outgoing_count) over (partition by msisdn) as totalsmscount 
+             from sms) as xyz
+) as out where ranksms <= 3;
+
+
+
+
+
+
+
+
+
+
+
+--📌List subscribers who recharged the same amount in two consecutive transactions.
+
+
+
+select distinct msisdn 
+    from(
+        select msisdn,
+               recharge_date,
+               recharge_amount,
+               lead(recharge_amount) over (partition by msisdn order by recharge_date) as nextrechargeamount
+        from recharges
+    ) as xyz where xyz.recharge_amount = xyz.nextrechargeamount;
+

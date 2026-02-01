@@ -1,0 +1,54 @@
+📌Q1. For each recharge, show the previous and next recharge dates of the same subscriber.
+
+since we have to find the dates for the same subscriber we will have to partition the data by
+msisdn
+then for each record we will use both lag and lead to fetch the last and the next recharge date..
+
+📝Query:
+
+select msisdn,
+    lag(recharge_date) over (partition by msisdn order by recharge_date) as previousrecharge,
+    lead(recharge_date) over (partition by msisdn order by recharge_date) as nextrecharge
+from recharges;
+
+
+📌Q2. Get the latest data usage entry for each subscriber.
+
+I will partition data by msisdn order it(descending order by date ) and then using the 
+first_value window function i will fetchthe last data use entry..
+
+📝Query:
+
+select distinct msisdn,total_volume_mb ,total_payg_volume_mb,total_payg_cost,
+    first_value(date) over (partition by msisdn order by date desc) as latestdatause
+from datause;
+
+📌Q3. Get the top 3 subscribers by total outgoing SMS count.
+
+group by msisdn and then find the sum of sms count and then order by descending order and then 
+limit 3
+
+📝Query:
+
+select msisdn,totalsmscount
+    from (select msisdn,
+        sum(total_outgoing_count) as totalsmscount 
+        from sms group by msisdn
+    ) as xyz
+order by totalsmscount desc limit 3;
+
+
+📌Q4. List subscribers who recharged the same amount in two consecutive transactions.
+
+again partition by msisdn and order by date since we want consecutive and filter and list those 
+whose present recharge_amount is equal to the next recharge_amount(lead).
+
+📝Query:
+
+select distinct msisdn 
+    from(
+        select msisdn,recharge_date,recharge_amount,
+            lead(recharge_amount) 
+            over (partition by msisdn order by recharge_date) as nextrechargeamount
+        from recharges
+    ) as xyz where xyz.recharge_amount = xyz.nextrechargeamount;

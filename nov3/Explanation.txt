@@ -1,0 +1,43 @@
+📌Q1. Using ranking functions, identify the first and last call for each subscriber.
+
+📝Explanation: So, First of all we will have to collect all the call records by msisdn and  partition  records by  msisdn .
+Once we have that and since we want the first and last call of any msisdn,, we must have to order it by date..
+and then we can use Rank() over the ordered Partition to fetch the first and last records.
+
+
+📌Q2. Find the month-over-month revenue difference and growth percentage for each subscriber using LAG.
+
+\d voicein
+ msisdn         | bigint                 |           
+ event_date     | date                   |           
+ call_direction | character varying(100) |          
+ call_type      | character varying(100) |           
+ total_cost     | numeric                |           
+ total_duration | numeric                |
+
+📝Explanation: so,, let's take April and May as the months to analyze it on..
+so, for instance first we will filter out the data where month is april or may ..
+
+part1 then  for April we will group it by msisdn and find the sum(total_cost) for that msisdn => derived table 1
+
+part2 And for may we will group it by msisdn and find the sum(total_cost) for that msisdn  => derived table 2
+
+and now we will do a union  for part 1 and part 2 so we will get all the records for all the msisdn from both months 
+and now we will partition by msisdn and then using lag we will find the difference between  may and april for the msisdn.
+
+
+📌Q3. Using LEAD, find the next recharge date and number of days between consecutive recharges.
+List subscribers who recharged again within 3 days.
+📝Explanation: 
+so first we will partition it by msisdn for segregating call records of each msisdn and then ORDER BY recharge_date.
+For next recharge_date we will  use Lead()..
+Once we are there we will filter whose Lead(recharge_date) is greater than 3.
+
+
+\d recharges
+
+     Column      |  Type   | 
+-----------------+---------+
+ msisdn          | bigint  |
+ recharge_date   | date    |
+ recharge_amount | numeric |

@@ -1,0 +1,5 @@
+Find the difference between each call duration and subscriber's average
+Identify subscribers whose current recharge > prev
+Find subscribers whose first recharge was the maximum
+Get cumulative recharge per subscriber
+Find the difference between each call duration and subscriber's average

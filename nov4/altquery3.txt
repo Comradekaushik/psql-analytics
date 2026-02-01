@@ -1,0 +1,21 @@
+-- 📌Get the top 3 subscribers by total outgoing SMS count.
+
+
+📝query:-
+
+select msisdn,
+       totalsmscount,
+       dense_rank() over (order by totalsmscount desc) 
+from (select distinct msisdn,
+                      sum(total_outgoing_count) over (partition by msisdn) as totalsmscount 
+      from sms) as xyz
+limit 3;
+
+
+-- 📌Rank subscribers based on total data usage for each month.
+
+📝query:- 
+
+
+
+

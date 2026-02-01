@@ -1,0 +1,5 @@
+select * from (
+    select *,
+           dense_rank() over (partition by msisdn order by recharge_amount desc) as pos 
+    from recharges) as xyz 
+where pos = 1 or pos = 2 ;
