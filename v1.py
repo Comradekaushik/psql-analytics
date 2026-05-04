@@ -58,3 +58,4 @@ def write_labels(packs_purchased):
 
 if __name__ == "__main__":
     write_labels(read_packs())
+    print(datetime.now())
